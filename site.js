@@ -46,9 +46,68 @@
       open.querySelector('summary')?.focus({ preventScroll: true });
     }
   });
-  document.querySelectorAll('[data-language]').forEach(link => {
-    link.addEventListener('click', () => { link.hash = location.hash; });
-  });
+  // Language: a choice from the menu is remembered. The site never switches language by itself;
+  // a visitor whose browser prefers another site language gets one quiet offer instead.
+  const languageMenu = document.querySelector('.language-menu');
+  const languageLinks = [...document.querySelectorAll('.language-menu [data-language]')];
+  const languageKey = 'strongary-language';
+  function storedLanguage() {
+    try { return localStorage.getItem(languageKey); } catch { return null; }
+  }
+  function rememberLanguage(code) {
+    try { localStorage.setItem(languageKey, code); } catch { /* The choice still applies to this visit. */ }
+  }
+  languageLinks.forEach(link => link.addEventListener('click', () => {
+    link.hash = location.hash;
+    rememberLanguage(link.dataset.language);
+  }));
+  const notFound = document.querySelector('[data-not-found]');
+  if (notFound) {
+    // GitHub Pages answers every missing address with the Russian 404 page.
+    // Show the one of the language folder the visitor was browsing.
+    const folder = location.pathname.split('/')[1]?.toLowerCase();
+    const own = folder && languageLinks.find(link => new URL(link.href).pathname.startsWith(`/${folder}/`));
+    if (own && !own.hasAttribute('aria-current')) location.replace(new URL(own.href).pathname);
+  }
+  function preferredLanguage() {
+    const browser = globalThis.navigator;
+    const tags = browser?.languages?.length ? browser.languages : [browser?.language];
+    for (const tag of tags) {
+      const wanted = String(tag || '').toLowerCase();
+      if (!wanted) continue;
+      const codes = languageLinks.map(link => link.dataset.language.toLowerCase());
+      const index = codes.indexOf(wanted) >= 0 ? codes.indexOf(wanted) : codes.findIndex(code => code.split('-')[0] === wanted.split('-')[0]);
+      if (index >= 0) return languageLinks[index];
+    }
+    return null;
+  }
+  const offered = notFound || storedLanguage() ? null : preferredLanguage();
+  if (offered && !offered.hasAttribute('aria-current') && offered.dataset.offer) {
+    const offer = document.createElement('aside');
+    offer.className = 'language-offer';
+    offer.lang = offered.lang;
+    offer.setAttribute('aria-label', offered.dataset.offer);
+    const go = document.createElement('a');
+    go.href = offered.getAttribute('href');
+    go.hreflang = offered.lang;
+    go.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#globe"/></svg>';
+    go.append(offered.dataset.offer);
+    go.addEventListener('click', () => {
+      go.hash = location.hash;
+      rememberLanguage(offered.dataset.language);
+    });
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.lang = root.lang;
+    close.setAttribute('aria-label', languageMenu?.dataset.close || 'Close');
+    close.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+    close.addEventListener('click', () => {
+      rememberLanguage(root.lang);
+      offer.remove();
+    });
+    offer.append(go, close);
+    document.body.append(offer);
+  }
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   // Without JS every slide stays readable. Tabs and arrows enhance the same scene.

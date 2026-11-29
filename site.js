@@ -1,9 +1,10 @@
 (() => {
   'use strict';
   const root = document.documentElement;
-  const english = root.lang === 'en';
   const themePicker = document.querySelector('.theme-picker');
   const themeSummary = themePicker?.querySelector('summary');
+  // The visible label is already in the page language.
+  const themeName = themePicker?.querySelector('.theme-label')?.textContent || 'Theme';
   function applyTheme(theme, save = false) {
     if (!['mixed', 'light', 'dark'].includes(theme)) theme = 'mixed';
     root.dataset.theme = theme;
@@ -12,7 +13,7 @@
       button.setAttribute('aria-pressed', String(selected));
       if (selected && themeSummary) {
         const label = button.querySelector('span').textContent;
-        themeSummary.setAttribute('aria-label', `${english ? 'Theme' : 'Тема'}: ${label}`);
+        themeSummary.setAttribute('aria-label', `${themeName}: ${label}`);
         themeSummary.title = label;
       }
     });
@@ -30,13 +31,19 @@
       themeSummary?.focus({ preventScroll: true });
     });
   });
+  // Theme and language menus: one open at a time, closed by an outside click or Escape.
+  const pickers = [...document.querySelectorAll('.theme-picker, .language-picker')];
+  pickers.forEach(picker => picker.addEventListener('toggle', () => {
+    if (picker.open) pickers.forEach(other => { if (other !== picker) other.open = false; });
+  }));
   document.addEventListener('click', event => {
-    if (themePicker?.open && !themePicker.contains(event.target)) themePicker.open = false;
+    pickers.forEach(picker => { if (picker.open && !picker.contains(event.target)) picker.open = false; });
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && themePicker?.open) {
-      themePicker.open = false;
-      themeSummary?.focus({ preventScroll: true });
+    const open = pickers.find(picker => picker.open);
+    if (event.key === 'Escape' && open) {
+      open.open = false;
+      open.querySelector('summary')?.focus({ preventScroll: true });
     }
   });
   document.querySelectorAll('[data-language]').forEach(link => {
@@ -151,7 +158,7 @@
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         opener = link;
-        const caption = link.querySelector('img')?.alt || link.dataset.caption || (english ? 'Strongary screen' : 'Экран Strongary');
+        const caption = link.querySelector('img')?.alt || link.dataset.caption || 'Strongary';
         zoomImage.src = link.href;
         zoomImage.alt = caption;
         zoomCaption.textContent = caption;

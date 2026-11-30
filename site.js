@@ -18,7 +18,7 @@
       }
     });
     document.querySelector('[data-theme-icon]')?.setAttribute('href', `#theme-${theme}`);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#101b16' : '#f7f9f5');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0c0b0a' : '#f3efe7');
     if (save) {
       try { localStorage.setItem('strongary-theme', theme); } catch { /* Still switch this page. */ }
     }

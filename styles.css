@@ -56,6 +56,8 @@ h3 { font-weight: 600; }
 .button-dark { background: var(--ink); color: var(--paper); }
 .button-dark:hover { opacity: .88; }
 .button-light { background: #eaf3e2; color: #203a29; }
+/* A one-word download button keeps a full button width. */
+.hero-actions .button, .download-action .button { min-width: 150px; }
 .text-link { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; min-height: 44px; }
 .text-link:hover, .inline-link:hover { color: var(--accent); }
 .text-link .icon { width: 18px; height: 18px; }
@@ -115,6 +117,8 @@ h3 { font-weight: 600; }
 /* Long compound words (German, Italian) wrap inside headings instead of overflowing on phones. */
 h1, h2, h3 { overflow-wrap: break-word; }
 :lang(de) :is(h1, h2, h3), :lang(it) :is(h1, h2, h3), :lang(fr) :is(h1, h2, h3), :lang(es) :is(h1, h2, h3), :lang(pt-BR) :is(h1, h2, h3) { hyphens: auto; }
+/* «Trainingstagebuch» breaks where the translation puts its soft hyphen, between the two words. */
+:lang(de) .hero h1 em { hyphens: manual; }
 .nav-cta { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 42px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 550; padding: 10px 16px; border-radius: 100px; white-space: nowrap; }
 .nav-cta:hover { opacity: .85; }
 .reading-progress { position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; background: var(--accent); transform-origin: left; transform: scaleX(0); }
@@ -252,10 +256,11 @@ h1, h2, h3 { overflow-wrap: break-word; }
 .download-card .eyebrow, .download-card h2 span { color: var(--watch-accent); }
 .download-card h2 { font-size: clamp(40px, 4.5vw, 64px); margin: 22px 0; }
 .release-description { color: var(--watch-muted); font-size: 16px; max-width: 415px; }
-.download-action { margin-top: 28px; }
+/* The download button and the requirements under it share one centre line. */
+.download-action { margin-top: 28px; display: flex; flex-direction: column; align-items: center; width: fit-content; }
 .download-pending { padding: 13px 20px; border: 1px solid rgb(130 150 120 / 50%); border-radius: 100px; display: inline-flex; gap: 10px; align-items: center; font-size: 13px; color: var(--watch-text); }
 .download-pending .status-dot { background: var(--watch-accent); }
-.download-note { color: var(--watch-muted); font-size: 11px; margin-top: 14px; max-width: 350px; }
+.download-note { color: var(--watch-muted); font-size: 11px; margin-top: 12px; max-width: 350px; }
 .download-brand { display: flex; align-items: center; flex-direction: column; }
 .download-brand img { border-radius: 42px; box-shadow: 0 18px 35px #0002; }
 .download-brand strong { font-size: 41px; font-weight: 600; letter-spacing: -2px; margin-top: 18px; }
@@ -894,7 +899,7 @@ h1, h2, h3 { overflow-wrap: break-word; }
 .main-nav a { position:relative; isolation:isolate; transition:color .25s; }
 .main-nav a::before { content:""; position:absolute; z-index:-1; inset:5px -10px; border-radius:100px; background:var(--scene); opacity:0; transition:opacity .25s; }
 .main-nav a[aria-current]::before { opacity:.75; }
-.button .icon, .text-link .icon, .nav-cta > span:last-child { transition:translate .3s var(--ease); }
+.button .icon, .text-link .icon { transition:translate .3s var(--ease); }
 .button:active, .nav-cta:active { scale:.98; }
 .nav-cta { transition:background .25s, scale .2s; }
 .button { transition:transform .25s var(--ease), background .25s, box-shadow .3s, scale .2s; }
@@ -935,7 +940,7 @@ h1, h2, h3 { overflow-wrap: break-word; }
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
  .device-phone:hover, .device-watch:hover { translate:0 -5px; }
- .button:hover .icon, .nav-cta:hover > span:last-child { translate:3px 0; }
+ .button:hover .icon { translate:3px 0; }
  .text-link:hover .icon { translate:0 3px; }
 }
 @media (max-width:1000px) {
